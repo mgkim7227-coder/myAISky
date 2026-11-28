@@ -59,6 +59,21 @@ def insert_log(temperature: Optional[float], condition: str, timestamp: Optional
     return {"id": row_id, "temperature": temperature, "condition": condition, "timestamp": ts}
 
 
+def insert_log_if_new(temperature: Optional[float], condition: str, timestamp: str) -> Optional[int]:
+    """같은 timestamp(관측 시각)가 없을 때만 INSERT 하고 새 id 반환, 이미 있으면 None."""
+    with get_conn() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM weather_logs WHERE timestamp = ? LIMIT 1", (timestamp,)
+        ).fetchone()
+        if exists:
+            return None
+        cur = conn.execute(
+            "INSERT INTO weather_logs (temperature, condition, timestamp) VALUES (?, ?, ?)",
+            (temperature, condition, timestamp),
+        )
+        return cur.lastrowid
+
+
 def list_logs(limit: int = 20, offset: int = 0) -> List[dict]:
     with get_conn() as conn:
         rows = conn.execute(

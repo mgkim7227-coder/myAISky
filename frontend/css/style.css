@@ -91,3 +91,16 @@ button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.
   .main { grid-template-columns: 1fr; }
   header { flex-direction: column; }
 }
+
+/* 기상청 실시간 데이터 표시 */
+.now { display: flex; align-items: center; gap: 18px; }
+.wx-icon { font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(91,141,184,0.25)); }
+.cond { margin-top: 8px; font-weight: 700; font-size: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.chip { font-size: 12.5px; color: var(--muted); background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.chip b { color: var(--ink); margin-left: 4px; }
+.live-chip { margin-left: auto; font-weight: 700; }
+.live-chip.kma { color: #2F7D55; background: #E8F5EE; border-color: #CBE7D7; }
+.live-chip.fallback { color: #9A6B1F; background: #FBF1DF; border-color: #F0DDB8; }
+.flash { animation: flash 1.2s ease; }
+@keyframes flash { 0% { background: #FFF4D6; } 100% { background: transparent; } }

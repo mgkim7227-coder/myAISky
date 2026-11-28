@@ -28,15 +28,25 @@
       <div class="card">
         <h2>실시간 기상 데이터 분석</h2>
         <div class="analysis">
-          <div>
-            <div class="big-temp" id="a-temp">--°</div>
-            <div style="margin-top:8px;font-weight:700;font-size:18px" id="a-cond">불러오는 중…</div>
+          <div class="now">
+            <div class="wx-icon" id="a-icon" aria-hidden="true">⛅</div>
+            <div>
+              <div class="big-temp" id="a-temp">--°</div>
+              <div class="cond" id="a-cond">불러오는 중…</div>
+            </div>
           </div>
           <div class="meta">
             위치 <b id="a-loc">-</b><br>
             관측 시각 <b id="a-time">-</b><br>
             데이터 소스 <b id="a-src">-</b>
           </div>
+        </div>
+        <div class="chips">
+          <span class="chip">하늘 <b id="c-sky">-</b></span>
+          <span class="chip">강수형태 <b id="c-pty">-</b></span>
+          <span class="chip">1시간 강수량 <b id="c-rain">-</b></span>
+          <span class="chip">격자 <b id="c-grid">-</b></span>
+          <span class="chip live-chip" id="c-src">-</span>
         </div>
       </div>
       <div class="card" id="trend">

@@ -38,48 +38,73 @@ function drawTrend(points) {
     ${labels}${nowDot}`;
 }
 
+function weatherIcon(w) {
+  const c = `${w.condition || ''} ${w.precipitation_type || ''}`;
+  const night = (() => { const h = parseInt((w.observed_at || '').slice(11, 13), 10); return h >= 19 || h < 6; })();
+  if (/뇌우/.test(c)) return '⛈️';
+  if (/눈/.test(c) && /비|빗방울/.test(c)) return '🌨️';
+  if (/눈/.test(c)) return '❄️';
+  if (/비|빗방울|소나기|이슬비/.test(c)) return '🌧️';
+  if (/안개/.test(c)) return '🌫️';
+  if (/흐림/.test(c)) return '☁️';
+  if (/구름/.test(c)) return night ? '☁️' : '⛅';
+  if (/맑음/.test(c)) return night ? '🌙' : '☀️';
+  return '🌤️';
+}
+
+function setText(id, v) { document.getElementById(id).textContent = v ?? '-'; }
+
+const KMA_SOURCE = 'Korea Meteorological Administration (KMA)';
+const isKmaSource = w => w.source === KMA_SOURCE;
+
+function renderWeather(w) {
+  const isKma = isKmaSource(w);
+  document.getElementById('s-temp').innerHTML = `${fmt(w.temperature)}<small>°C</small>`;
+  document.getElementById('s-hum').innerHTML = `${fmt(w.humidity, 0)}<small>%</small>`;
+  document.getElementById('s-wind').innerHTML = `${fmt(w.wind_speed)}<small>m/s</small>`;
+  document.getElementById('s-sync').innerHTML = `${syncCount}<small>회</small>`;
+  setText('a-icon', weatherIcon(w));
+  setText('a-temp', `${fmt(w.temperature)}°`);
+  setText('a-cond', w.condition);
+  setText('a-loc', w.location);
+  setText('a-time', w.observed_at);
+  setText('a-src', w.source);
+  setText('c-sky', w.sky);
+  setText('c-pty', w.precipitation_type);
+  setText('c-rain', w.rain_1h === null || w.rain_1h === undefined ? '-' : `${w.rain_1h} mm`);
+  setText('c-grid', w.grid);
+  const src = document.getElementById('c-src');
+  src.textContent = isKma ? '● KMA 실시간' : '● 샘플 데이터';
+  src.className = `chip live-chip ${isKma ? 'kma' : 'fallback'}`;
+  drawTrend(w.trend);
+}
+
 async function syncWeather() {
-  log('WeatherAgent: 기상 데이터 동기화 요청 → /api/weather');
+  log(`WeatherAgent: ${KMA_SOURCE} 초단기실황 요청 (nx=55, ny=127) → GET /api/weather`);
   try {
     const res = await fetch('/api/weather');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const w = await res.json();
     syncCount++;
-    document.getElementById('s-temp').innerHTML = `${fmt(w.temperature)}<small>°C</small>`;
-    document.getElementById('s-hum').innerHTML = `${fmt(w.humidity, 0)}<small>%</small>`;
-    document.getElementById('s-wind').innerHTML = `${fmt(w.wind_speed)}<small>m/s</small>`;
-    document.getElementById('s-sync').innerHTML = `${syncCount}<small>회</small>`;
-    document.getElementById('a-temp').textContent = `${fmt(w.temperature)}°`;
-    document.getElementById('a-cond').textContent = w.condition;
-    document.getElementById('a-loc').textContent = w.location;
-    document.getElementById('a-time').textContent = w.observed_at;
-    document.getElementById('a-src').textContent = w.source;
-    drawTrend(w.trend);
-    log(`WeatherAgent: 수신 완료 (${w.source}) ${fmt(w.temperature)}°C · ${w.condition}`, 'ok');
-    if (w.source.startsWith('Mock')) log('WeatherAgent: 외부 API 연결 실패 — 샘플 데이터로 대체', 'warn');
-    log(`AnalysisAgent: 트렌드 포인트 ${w.trend.length}개 분석 완료`);
-    await saveLog(w);
+    renderWeather(w);
+    log(`WeatherAgent: 수신 완료 · 출처 ${w.source} · ${fmt(w.temperature)}°C · ${w.condition}`, isKmaSource(w) ? 'ok' : 'warn');
+    if (isKmaSource(w)) {
+      log(`AnalysisAgent: ${KMA_SOURCE} 오늘 관측 트렌드 ${w.trend.length}개 시각 분석 완료`);
+    } else {
+      log(`WeatherAgent: ${KMA_SOURCE} 응답 없음 — 샘플 데이터 표시 (DB 미적재)`, 'warn');
+    }
+    if (w.stored_log_id) {
+      log(`StorageAgent: weather_logs 신규 적재 (id=${w.stored_log_id}, 관측 ${w.observed_at})`, 'ok');
+    } else if (isKmaSource(w)) {
+      log(`StorageAgent: 관측 시각 ${w.observed_at} 은 이미 적재됨 — 중복 저장 생략`);
+    }
+    await loadLogs(w.stored_log_id);
   } catch (e) {
     log('WeatherAgent: 동기화 실패 — ' + e, 'warn');
   }
 }
 
-async function saveLog(w) {
-  try {
-    const res = await fetch('/api/logs', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ temperature: w.temperature, condition: w.condition }),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const row = await res.json();
-    log(`StorageAgent: SQLite 적재 완료 (id=${row.id})`, 'ok');
-  } catch (e) {
-    log('StorageAgent: SQLite 적재 실패 — ' + e, 'warn');
-  }
-  loadLogs();
-}
-
-async function loadLogs() {
+async function loadLogs(highlightId) {
   const tbody = document.getElementById('db-rows');
   try {
     const res = await fetch('/api/logs?limit=10');
@@ -92,6 +117,7 @@ async function loadLogs() {
     }
     for (const r of data.items) {
       const tr = document.createElement('tr');
+      if (highlightId && r.id === highlightId) tr.className = 'flash';
       [r.id, `${fmt(r.temperature)}°C`, r.condition, r.timestamp.replace('T', ' ')].forEach(v => {
         const td = document.createElement('td');
         td.textContent = v;
@@ -120,5 +146,5 @@ async function generateReport() {
 
 log('System: myAISky 대시보드 부팅 · Sandbox 24/7 모드', 'ok');
 syncWeather();
-setInterval(syncWeather, 10 * 60 * 1000);
+setInterval(syncWeather, 5 * 60 * 1000);
 setInterval(() => log('Heartbeat: 에이전트 상태 정상'), 60 * 1000);
