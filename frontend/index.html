@@ -61,6 +61,19 @@
     </div>
   </section>
 
+  <section class="card fx-section">
+    <div class="fx-head">
+      <h2>오늘의 환율 <span class="fx-sub" id="fx-meta">불러오는 중…</span></h2>
+      <button class="btn-secondary btn-sm" onclick="collectRates()">환율 수집</button>
+    </div>
+    <div class="fx-cards" id="fx-cards"></div>
+    <div class="fx-chart-head">
+      <span id="fx-chart-title">최근 30일 추이</span>
+      <span class="fx-range" id="fx-range"></span>
+    </div>
+    <svg viewBox="0 0 600 160" preserveAspectRatio="none" id="fx-svg"></svg>
+  </section>
+
   <section class="card">
     <h2>Manual Control Panel</h2>
     <div class="control">
@@ -83,5 +96,6 @@
 </div>
 
 <script src="/static/js/app.js"></script>
+<script src="/static/js/fx.js"></script>
 </body>
 </html>

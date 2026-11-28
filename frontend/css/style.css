@@ -104,3 +104,32 @@ button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.
 .live-chip.fallback { color: #9A6B1F; background: #FBF1DF; border-color: #F0DDB8; }
 .flash { animation: flash 1.2s ease; }
 @keyframes flash { 0% { background: #FFF4D6; } 100% { background: transparent; } }
+
+/* 환율 섹션 */
+.fx-section { margin-bottom: 20px; }
+.fx-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.fx-head h2 { margin-bottom: 0; }
+.fx-sub { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+.btn-sm { padding: 7px 14px; font-size: 13px; }
+.fx-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+.fx-card {
+  text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px; cursor: pointer; font: inherit; color: inherit; font-weight: 400;
+}
+.fx-card:hover { border-color: #C9D8E6; }
+.fx-card.active { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(91,141,184,0.15); }
+.fx-cur { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.fx-flag { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cream); border: 1px solid var(--line); font-size: 12px; font-weight: 800; color: var(--sky); }
+.fx-name { color: var(--muted); font-size: 12px; margin-left: auto; }
+.fx-rate { font-size: 22px; font-weight: 800; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.fx-rate small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+.fx-chg { font-size: 12.5px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.fx-chg.up { color: #C4553F; }
+.fx-chg.down { color: #3F72B5; }
+.fx-chg.flat { color: var(--muted); font-weight: 500; }
+.fx-tt { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.fx-empty { grid-column: 1 / -1; color: var(--muted); font-size: 14px; padding: 8px 0; }
+.fx-chart-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.fx-range { color: var(--muted); font-weight: 500; }
+#fx-svg { width: 100%; height: 160px; display: block; }
+@media (max-width: 900px) { .fx-cards { grid-template-columns: repeat(2, 1fr); } }

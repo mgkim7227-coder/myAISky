@@ -40,6 +40,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend import database as db
+from backend import fx
 
 BACKEND_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BACKEND_DIR.parent / "frontend"
@@ -112,8 +113,11 @@ async def lifespan(_: FastAPI):
     if not KMA_SERVICE_KEY:
         logger.warning("KMA_SERVICE_KEY 가 없습니다. 샘플 데이터로 동작합니다 (DB 적재 안 함).")
     task = asyncio.create_task(auto_collect_loop())
+    fx.init_fx_db()  # exchange_rates 테이블 자동 생성
+    fx_task = asyncio.create_task(fx.fx_collect_loop())  # 환율 1시간 주기 수집
     yield
     task.cancel()
+    fx_task.cancel()
 
 
 app = FastAPI(title="myAISky", version="0.2.0", lifespan=lifespan)
@@ -123,6 +127,7 @@ app = FastAPI(title="myAISky", version="0.2.0", lifespan=lifespan)
 #   /images/sky.jpg 는 기존 경로 호환용
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
+app.include_router(fx.router)  # /api/rates/today, /api/rates/history, /api/rates/collect
 
 
 # ---------------------------------------------------------------------------
