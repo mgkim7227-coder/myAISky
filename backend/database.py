@@ -93,6 +93,22 @@ def get_log(log_id: int) -> Optional[dict]:
     return dict(row) if row else None
 
 
+def recent_hourly_logs(limit: int = 24) -> List[dict]:
+    """정시 관측(timestamp 가 'YYYY-MM-DDTHH:00:00+09:00') 행만 최신 관측 시각순으로 조회 (읽기 전용).
+
+    store_weather() 가 KMA 실황만 이 형식으로 저장하므로, 서버 재시작 직후 캐시 폴백 복원에 사용한다.
+    """
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT id, temperature, condition, timestamp FROM weather_logs "
+            "WHERE timestamp GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:00:00+09:00' "
+            "AND temperature IS NOT NULL "
+            "ORDER BY timestamp DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def count_logs() -> int:
     with get_conn() as conn:
         return conn.execute("SELECT COUNT(*) FROM weather_logs").fetchone()[0]

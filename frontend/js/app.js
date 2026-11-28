@@ -74,8 +74,8 @@ function renderWeather(w) {
   setText('c-rain', w.rain_1h === null || w.rain_1h === undefined ? '-' : `${w.rain_1h} mm`);
   setText('c-grid', w.grid);
   const src = document.getElementById('c-src');
-  src.textContent = isKma ? '● KMA 실시간' : '● 샘플 데이터';
-  src.className = `chip live-chip ${isKma ? 'kma' : 'fallback'}`;
+  src.textContent = !isKma ? '● 샘플 데이터' : (w.stale ? '● KMA 캐시 폴백' : '● KMA 실시간');
+  src.className = `chip live-chip ${isKma && !w.stale ? 'kma' : 'fallback'}`;
   drawTrend(w.trend);
 }
 
@@ -87,15 +87,17 @@ async function syncWeather() {
     const w = await res.json();
     syncCount++;
     renderWeather(w);
-    log(`WeatherAgent: 수신 완료 · 출처 ${w.source} · ${fmt(w.temperature)}°C · ${w.condition}`, isKmaSource(w) ? 'ok' : 'warn');
-    if (isKmaSource(w)) {
+    log(`WeatherAgent: 수신 완료 · 출처 ${w.source} · ${fmt(w.temperature)}°C · ${w.condition}`, isKmaSource(w) && !w.stale ? 'ok' : 'warn');
+    if (isKmaSource(w) && w.stale) {
+      log(`WeatherAgent: 캐시 폴백 — ${w.fallback_reason || 'KMA 응답 실패'} · 마지막 정상 관측 ${w.observed_at} 표시 (DB 미적재)`, 'warn');
+    } else if (isKmaSource(w)) {
       log(`AnalysisAgent: ${KMA_SOURCE} 오늘 관측 트렌드 ${w.trend.length}개 시각 분석 완료`);
     } else {
-      log(`WeatherAgent: ${KMA_SOURCE} 응답 없음 — 샘플 데이터 표시 (DB 미적재)`, 'warn');
+      log(`WeatherAgent: ${KMA_SOURCE} 응답 없음${w.fallback_reason ? ` (${w.fallback_reason})` : ''} — 샘플 데이터 표시 (DB 미적재)`, 'warn');
     }
     if (w.stored_log_id) {
       log(`StorageAgent: weather_logs 신규 적재 (id=${w.stored_log_id}, 관측 ${w.observed_at})`, 'ok');
-    } else if (isKmaSource(w)) {
+    } else if (isKmaSource(w) && !w.stale) {
       log(`StorageAgent: 관측 시각 ${w.observed_at} 은 이미 적재됨 — 중복 저장 생략`);
     }
     await loadLogs(w.stored_log_id);
