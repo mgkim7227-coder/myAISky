@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>myAISky · AI Weather & Agent Monitoring Dashboard</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>my<span>AI</span>Sky</h1>
+      <div class="subtitle">AI Weather &amp; Agent Monitoring Dashboard</div>
+    </div>
+    <div class="badge"><span class="dot"></span>24/7 Sandbox Active</div>
+  </header>
+
+  <section class="stats">
+    <div class="card stat"><div class="label">현재 기온</div><div class="value" id="s-temp">--<small>°C</small></div></div>
+    <div class="card stat"><div class="label">습도</div><div class="value" id="s-hum">--<small>%</small></div></div>
+    <div class="card stat"><div class="label">풍속</div><div class="value" id="s-wind">--<small>m/s</small></div></div>
+    <div class="card stat"><div class="label">데이터 동기화</div><div class="value" id="s-sync">0<small>회</small></div></div>
+  </section>
+
+  <section class="main">
+    <div class="left">
+      <div class="card">
+        <h2>실시간 기상 데이터 분석</h2>
+        <div class="analysis">
+          <div>
+            <div class="big-temp" id="a-temp">--°</div>
+            <div style="margin-top:8px;font-weight:700;font-size:18px" id="a-cond">불러오는 중…</div>
+          </div>
+          <div class="meta">
+            위치 <b id="a-loc">-</b><br>
+            관측 시각 <b id="a-time">-</b><br>
+            데이터 소스 <b id="a-src">-</b>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="trend">
+        <h2>오늘의 온도 트렌드</h2>
+        <svg viewBox="0 0 600 200" preserveAspectRatio="none" id="trend-svg"></svg>
+      </div>
+    </div>
+
+    <div class="log-panel">
+      <h2>AI 에이전트 실시간 로그 <span class="live">● LIVE</span></h2>
+      <div id="logs"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Manual Control Panel</h2>
+    <div class="control">
+      <div style="color:var(--muted);font-size:14px">기상 데이터를 수동으로 동기화하거나 현재 상태 리포트를 생성합니다.</div>
+      <div class="buttons">
+        <button class="btn-primary" onclick="syncWeather()">데이터 동기화</button>
+        <button class="btn-secondary" onclick="generateReport()">리포트 생성</button>
+      </div>
+    </div>
+    <div id="report"></div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <h2>SQLite 적재 기록 <span id="db-total" style="text-transform:none;letter-spacing:0"></span></h2>
+    <table class="db-table">
+      <thead><tr><th>ID</th><th>기온</th><th>상태</th><th>적재 시각</th></tr></thead>
+      <tbody id="db-rows"><tr><td colspan="4">불러오는 중…</td></tr></tbody>
+    </table>
+  </section>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
